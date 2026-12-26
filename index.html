@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="description" content="Training - ton carnet de séances et bibliothèque d'exercices.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>TRAINING</title>
+<style>
+:root{color-scheme:dark;--bg:#101010;--panel:#1d1d1d;--red:#ed3434;--muted:#aaa;--line:#333}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{padding:22px 18px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#101010ee;backdrop-filter:blur(12px);z-index:5;border-bottom:1px solid #252525}
+.logo{font-size:27px;font-weight:900;letter-spacing:1px}.logo span{color:var(--red)}.tag{font-size:10px;color:#aaa;letter-spacing:2px}
+nav{display:flex;gap:7px;overflow:auto;padding:12px 14px;position:sticky;top:75px;background:#101010;z-index:4}
+nav button,.btn{border:1px solid #444;background:#222;color:white;border-radius:12px;padding:10px 13px;font-weight:650;white-space:nowrap}
+nav button.active,.primary{background:var(--red);border-color:var(--red);color:white}
+main{padding:8px 14px 36px;max-width:760px;margin:auto}.panel{background:var(--panel);border:1px solid #2d2d2d;border-radius:17px;padding:15px;margin:12px 0}
+h1{font-size:25px;margin:12px 0}h2{font-size:19px;margin:5px 0 12px}h3{font-size:16px;margin:4px 0}
+p,.muted,small{color:var(--muted);line-height:1.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#202020;padding:13px;border-radius:13px}.stat strong{font-size:25px;display:block;margin-top:5px}
+button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid #ff7777;outline-offset:2px}
+.exercise{overflow:hidden;padding:0}.exercise img{width:100%;height:175px;object-fit:cover;background:#292929;display:block}.exercise .inside{padding:13px}.exercise details{padding:0 13px 13px}.exercise summary{color:#ff6969;font-weight:700;cursor:pointer;padding:7px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.pill{font-size:11px;color:#ff8585;border:1px solid #743333;border-radius:99px;padding:5px 9px}
+.check{display:flex;align-items:center;gap:9px;margin-top:12px;color:#ddd}.check input{accent-color:var(--red);width:19px;height:19px}
+.bar{height:9px;border-radius:99px;background:#444;overflow:hidden}.bar i{display:block;height:100%;background:var(--red);width:0}
+.btn{display:inline-block;text-align:center;text-decoration:none;margin:4px 4px 4px 0}.btn.primary{background:var(--red)}
+select{width:100%;padding:12px;border-radius:10px;background:#292929;color:white;border:1px solid #444}
+footer{text-align:center;color:#777;font-size:11px;padding:20px}
+@media(min-width:600px){.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}.exercise{margin:0}}
+</style>
+</head>
+<body>
+<header><div><div class="logo">TRAINING<span>.</span></div><div class="tag">TON ESPACE FITNESS</div></div><span class="pill">BASIC-FIT</span></header>
+<nav id="nav">
+<button class="active" data-page="home">Accueil</button><button data-page="session">Séance</button><button data-page="library">Exercices</button><button data-page="tracking">Suivi</button><button data-page="food">Nutrition</button>
+</nav>
+<main id="app"></main>
+<footer>TRAINING · Version personnelle · Tes données restent sur cet appareil</footer>
+<script>
+const exercises=[
+{id:"cp",name:"Chest Press",muscle:"Pectoraux · triceps",sets:"2 × 10–12",img:"https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=1000&q=80",how:"Assieds-toi et règle le siège pour que les poignées soient à hauteur de poitrine. Pousse devant toi sans verrouiller brusquement les coudes, puis reviens lentement.",caution:"Commence avec une résistance légère. Demande au coach de vérifier le réglage."},
+{id:"lat",name:"Tirage vertical",muscle:"Dos · bras",sets:"2 × 10–12",img:"https://images.unsplash.com/photo-1598971639058-fab3c3109a00?auto=format&fit=crop&w=1000&q=80",how:"Assieds-toi, bloque les cuisses sous les coussins et tire la barre vers le haut de la poitrine. Remonte lentement.",caution:"Ne tire pas derrière la nuque et évite de te balancer."},
+{id:"row",name:"Tirage horizontal",muscle:"Dos · biceps",sets:"2 × 10–12",img:"https://images.unsplash.com/photo-1534368270820-9de3d8053204?auto=format&fit=crop&w=1000&q=80",how:"Assieds-toi, garde le dos confortable et ramène la poignée vers le ventre. Tends les bras lentement.",caution:"Ne donne pas d'élan avec le dos."},
+{id:"el",name:"Élévations latérales",muscle:"Épaules",sets:"1–2 × 10, très léger",img:"https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=1000&q=80",how:"Avec des haltères très légers, lève les bras sur les côtés avec contrôle puis redescends doucement.",caution:"Ne hausse pas les épaules. Fais vérifier le geste."},
+{id:"curl",name:"Curl biceps",muscle:"Biceps",sets:"1–2 × 10, léger",img:"https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=1000&q=80",how:"Garde les coudes près du corps et plie les bras sans balancer le dos. Redescends doucement.",caution:"Choisis une charge facile à contrôler."},
+{id:"plank",name:"Gainage",muscle:"Abdominaux · tronc",sets:"2 × 15–25 secondes",img:"https://images.unsplash.com/photo-1566241142559-40e1dab266c6?auto=format&fit=crop&w=1000&q=80",how:"Place les avant-bras au sol, garde le corps aligné et respire normalement.",caution:"Arrête si tu perds ta position ou ressens une douleur."}
+];
+let checked=JSON.parse(localStorage.getItem("trainingChecked")||"[]");
+let sessions=Number(localStorage.getItem("trainingSessions")||0);
+let seconds=60,tick=null;
+const app=document.getElementById("app");
+function save(){localStorage.setItem("trainingChecked",JSON.stringify(checked));localStorage.setItem("trainingSessions",sessions)}
+function card(e){return `<article class="panel exercise"><img src="${e.img}" alt="Illustration de ${e.name}" loading="lazy" onerror="this.style.display='none'"><div class="inside"><div class="row"><h3>${e.name}</h3><span class="pill">${e.sets}</span></div><p>${e.muscle}</p></div><details><summary>Voir comment faire</summary><p>${e.how}</p><p><b>À retenir :</b> ${e.caution}</p><label class="check"><input type="checkbox" data-check="${e.id}" ${checked.includes(e.id)?"checked":""}> Exercice effectué</label></details></article>`}
+function render(page="home"){
+document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+if(page==="home") app.innerHTML=`<h1>Bienvenue sur Training</h1><p>Un carnet simple pour suivre tes séances, reconnaître les exercices et garder de bonnes habitudes.</p><div class="grid"><div class="stat"><span class="muted">Séances enregistrées</span><strong>${sessions}</strong></div><div class="stat"><span class="muted">Exercices cochés</span><strong>${checked.length}/6</strong></div></div><section class="panel"><div class="row"><h2>Cette semaine</h2><span class="pill">Football inclus</span></div><p><b>Mardi :</b> renforcement léger, environ 35–45 min, si tu es reposé.</p><p><b>Jeudi :</b> récupération douce, mobilité ou repos avant le football.</p><button class="btn primary" onclick="render('session')">Ouvrir ma séance</button></section><p class="muted">La régularité, la technique et la récupération comptent davantage que les charges lourdes.</p>`;
+if(page==="session") app.innerHTML=`<h1>Mode entraînement</h1><p>Séance légère du mardi. Fais un échauffement doux de 5 à 8 minutes et prends ton temps.</p><div class="bar"><i style="width:${checked.length/6*100}%"></i></div><p>${checked.length} exercice(s) sur 6 cochés</p><div class="cards">${exercises.map(e=>`<section class="panel"><div class="row"><b>${e.name}</b><span class="pill">${e.sets}</span></div><label class="check"><input type="checkbox" data-check="${e.id}" ${checked.includes(e.id)?"checked":""}> Terminé</label><button class="btn" onclick="render('library')">Voir les explications</button></section>`).join("")}</div><section class="panel"><h2>Enregistrer la séance</h2><p>Enregistre seulement si tu as terminé ce que tu avais prévu.</p><button class="btn primary" onclick="sessions++;checked=[];save();render('tracking')">Enregistrer</button></section><section class="panel"><h2>Jeudi : récupération</h2><p>Mobilité douce ou repos. Évite une séance intense avant le football du vendredi.</p></section>`;
+if(page==="library") app.innerHTML=`<h1>Bibliothèque d'exercices</h1><p>Les images sont des illustrations indicatives : les appareils peuvent différer selon ton club.</p><div class="cards">${exercises.map(card).join("")}</div>`;
+if(page==="tracking") app.innerHTML=`<h1>Mon suivi</h1><section class="panel"><span class="muted">Séances enregistrées sur cet appareil</span><h1>${sessions}</h1><span class="muted">Progression actuelle : ${checked.length}/6 exercices</span><div class="bar"><i style="width:${checked.length/6*100}%"></i></div><button class="btn" onclick="checked=[];save();render('tracking')">Réinitialiser les coches</button></section><section class="panel"><h2>Chronomètre de repos</h2><div style="font-size:38px;text-align:center;font-weight:800" id="clock">${fmt(seconds)}</div><div class="row"><button class="btn" onclick="setRest(60)">1 min</button><button class="btn" onclick="setRest(120)">2 min</button><button class="btn" onclick="setRest(180)">3 min</button></div><button class="btn primary" id="timerBtn" onclick="toggleTimer()">Démarrer</button><button class="btn" onclick="stopTimer()">Réinitialiser</button><p class="muted">Le minuteur fonctionne tant que cette page reste ouverte.</p></section>`;
+if(page==="food") app.innerHTML=`<h1>Nutrition & énergie</h1><p>Des repas variés et suffisants pour accompagner ta croissance et tes activités. Pas besoin de compter les calories.</p><section class="panel"><h2>Idées simples</h2><p><b>Petit-déjeuner :</b> pain, œufs ou yaourt, fruit et boisson.</p><p><b>Déjeuner à la cantine :</b> selon le menu, poisson, œufs, légumes, féculents ou légumineuses. Vérifie les ingrédients et choisis des options compatibles avec tes habitudes halal.</p><p><b>Goûter :</b> fruit, yaourt, tartine ou noix.</p><p><b>Dîner :</b> repas familial, par exemple couscous aux légumes et pois chiches, poisson avec riz ou lentilles.</p></section><p class="muted">Écoute ta faim et ta soif. Évite les régimes, les compléments et les objectifs de poids.</p>`;
+}
+function fmt(n){return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")}
+function setRest(n){stopTimer();seconds=n;document.getElementById("clock").textContent=fmt(seconds)}
+function toggleTimer(){if(tick){clearInterval(tick);tick=null;document.getElementById("timerBtn").textContent="Reprendre"}else{document.getElementById("timerBtn").textContent="Pause";tick=setInterval(()=>{if(seconds>0){seconds--;document.getElementById("clock").textContent=fmt(seconds)}else{stopTimer();document.getElementById("timerBtn").textContent="Terminé"}},1000)}}
+function stopTimer(){if(tick)clearInterval(tick);tick=null;seconds=60;const c=document.getElementById("clock");if(c)c.textContent=fmt(seconds);const b=document.getElementById("timerBtn");if(b)b.textContent="Démarrer"}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>render(b.dataset.page)));
+document.addEventListener("change",e=>{if(e.target.matches("[data-check]")){const id=e.target.dataset.check;checked=e.target.checked?[...new Set([...checked,id])]:checked.filter(x=>x!==id);save();const active=document.querySelector("nav button.active")?.dataset.page||"home";render(active)}});
+render();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
